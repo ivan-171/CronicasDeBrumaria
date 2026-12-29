@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),B=require('./engine.js');
+for(let seed=1;seed<=200;seed++){
+const a=B.create(seed,0),b=B.create(seed,0);for(let d=0;d<120;d++){B.day(a);B.day(b);for(let c of a.city){assert(c.stock.every(v=>Number.isFinite(v)&&v>=0&&v<=160));assert(c.unrest>=0&&c.unrest<=100);assert(c.prosperity>=0&&c.prosperity<=100)}assert(a.log.length<=100)}assert.deepEqual(a,b)}
+let s=B.create(42,0);assert(B.act(s,'work'));assert(B.act(s,'work'));assert(!B.act(s,'work'));assert.equal(s.player.ap,0);B.act(s,'rest');assert.equal(s.player.ap,2);let p=s.player,old=p.gold;assert(B.act(s,'buy',0));assert(p.gold<old);assert.equal(p.goods[0],1);assert(B.act(s,'sell',0));assert.equal(p.goods[0],0);B.act(s,'rest');assert(B.act(s,'travel',2));assert.equal(p.town,2);assert(B.act(s,'talk',24));assert.equal(p.contacts[24],12);
+s.offline=true;s.last=0;assert.equal(B.tick(s,2*3600000),2);assert.equal(B.tick(s,2*3600000),0);assert.equal(B.tick(s,100*3600000),30);
+let h=B.create(14,0);for(let i=0;i<8;i++){B.act(h,'work');B.act(h,'work');B.act(h,'rest')}assert(B.act(h,'house'));assert(h.player.property);assert(!B.act(h,'house'));assert.deepEqual(JSON.parse(JSON.stringify(h)),h);console.log('PASS 24,000 simulated days in mirrored deterministic worlds; player actions, save, offline cap and home goal.');
