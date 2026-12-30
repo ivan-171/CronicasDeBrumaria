@@ -99,5 +99,59 @@ else if(kind==='guild'){if(!eligibleCareer(s))return false;p.career='Mercader ju
 else if(kind==='house'){if(p.gold<65||p.rep<8||p.property)return false;p.gold-=65;p.property=true;p.home=p.town;p.career='Propietario';msg='Compraste tu primera casa. Ahora tienes un lugar en Brumaria.'}
 else return false;p.ap-=cost;log(s,msg,'player');return true}
 function tick(s,now=Date.now()){if(!s.offline){s.last=now;return 0}let n=cap(Math.floor((now-s.last)/3600000),0,30);for(let i=0;i<n;i++)day(s);if(n){s.last=now;log(s,'Han transcurrido '+n+' días mientras estabas fuera.','player')}return n}
-return {towns,goods,desired,price,bid,reserved,trade,create,day,act,tick,clone,offer,validate,migrate,wage,eligibleCareer,family,recruit,death,houses,petitions,voteReady,councilReady,relations,relationEffect,relationName,mediationReady,coalition,favor,favorReady,fieldCost,fieldReady,townState}
+// A suggestion, never a rule: derives the next sensible action from the current save.
+function guide(s){
+ const p=s.player,c=s.city[p.town],q=p.contract,here=p.town,lead=s.npc[c.leader];
+ const stage=!p.property?1:p.career==='Propietario'?2:p.career==='Mercader jurado'?3:4;
+ const chapter=['','Un lugar en Brumaria','El gremio mercantil','Una voz en el consejo','Tu legado'][stage];
+ const make=(title,detail,kind,arg=0,label=title)=>({stage,chapter,title,detail,kind,arg,label});
+ const work=(why='Gana '+wage(s)+' monedas y 1 reputación.')=>make('Gánate una jornada',why,'work',0,'Trabajar · +'+wage(s)+' ◈');
+ const path=(to)=>{let queue=[[here]],seen=new Set([here]);while(queue.length){let r=queue.shift(),last=r.at(-1);if(last===to)return r;for(let i of towns[last].adj)if(!seen.has(i)){seen.add(i);queue.push([...r,i])}}return []};
+ const travel=(to,why)=>p.gold<2?work('Necesitas dos monedas para el camino.'):make('Continúa hacia '+towns[to].name,why,'travel',path(to)[1],'Viajar a '+towns[path(to)[1]].name+' · 2 ◈');
+ if(!p.ap)return make('Descansa hasta mañana',q?'Pedido en curso · vence el día '+q.deadline+'.':'Recupera tus dos acciones. El reino seguirá su curso.','rest',0,'Dormir');
+ if(q){
+  let g=goods[q.good],have=p.goods[q.good],due='Día límite '+q.deadline+' · '+have+'/'+q.qty+' '+g+'.';
+  if(have>=q.qty){
+   if(here!==q.target)return travel(q.target,due+' Lleva la carga al destino.');
+   if(c.stock[q.good]+q.qty<=160)return make('Entrega el pedido',due+' Cobra '+q.reward+' monedas y +5 reputación.','deliver',0,'Entregar · +'+q.reward+' ◈');
+   return make('El almacén está lleno',due+' Espera consumo o renuncia al pedido.','tab',0,'Ver encargo');
+  }
+  if(c.stock[q.good]>0 && p.gold>=price(s,here,q.good) && (here===q.source||here!==q.target))return make('Consigue '+g,due+' Precio local: '+price(s,here,q.good)+' monedas por unidad.','buy',q.good,'Comprar '+g+' · '+price(s,here,q.good)+' ◈');
+  let sources=towns.map((_,i)=>i).filter(i=>i!==here&&s.city[i].stock[q.good]>=q.qty-have).sort((a,b)=>path(a).length-path(b).length||price(s,a,q.good)-price(s,b,q.good));
+  if(!sources.length){if(c.stock[q.good]>0)return p.gold>=price(s,here,q.good)?make('Compra lo que queda',due,'buy',q.good,'Comprar '+g+' · '+price(s,here,q.good)+' ◈'):work(due+' Reúne dinero para comprar.');return make('No hay reservas suficientes',due+' Revisa el pedido o espera suministros.','tab',0,'Ver encargo')}
+  let dest=sources.includes(q.source)?q.source:sources[0],distance=path(dest).length-1;
+  if(p.gold<distance*2+price(s,dest,q.good))return work(due+' Reúne dinero para el viaje y la compra.');
+  return travel(dest,due+' Allí hay '+s.city[dest].stock[q.good]+' unidades.');
+ }
+ if(!p.property&&p.gold>=65&&p.rep>=8)return make('Tu propio hogar','65 monedas · has ganado tu lugar en '+towns[here].name+'.','house',0,'Comprar una casa · 65 ◈');
+ if(eligibleCareer(s))return make('Entra en el gremio','Tres encargos, reputación y confianza suficientes. +3 monedas por jornada.','guild',0,'Jurar ante el regente');
+ if(councilReady(s))return make('Ocupa tu asiento','El regente te reconoce. +5 monedas por jornada aquí.','council',0,'Entrar en el consejo');
+ let offerHere=offer(s),favorHere=favor(s);
+ const job=()=>make(p.completed?'Acepta un encargo':'Tu primer encargo',offerHere.qty+' de '+goods[offerHere.good]+' para '+towns[here].name+'. Cobra '+offerHere.reward+' monedas al entregar.','contract',0,'Aceptar encargo');
+ const neighbor=()=>make('Ayuda a '+s.npc[favorHere.issuer].name,favorHere.title+' · +'+favorHere.reward+' monedas y +2 reputación.','favor',favorHere.issuer,'Echar una mano');
+ if(!p.property){
+  if(p.completed===0&&offerHere&&p.gold>=offerHere.qty*price(s,offerHere.source,offerHere.good)+4)return job();
+  if(favorHere&&favorReady(s,favorHere.issuer))return neighbor();
+  if(p.rep>=8&&p.gold<65&&offerHere&&p.gold>=offerHere.qty*price(s,offerHere.source,offerHere.good)+4)return job();
+  return work('Para tu casa te faltan '+Math.max(0,65-p.gold)+' monedas y '+Math.max(0,8-p.rep)+' reputación.');
+ }
+ if(stage===2){
+  if(p.completed>=3&&(p.contacts[c.leader]||0)<30)return make('Conoce al regente',lead.name+' · confianza '+(p.contacts[c.leader]||0)+'/30%.','talk',c.leader,'Hablar con '+lead.name);
+  if(p.completed<3){if(offerHere&&p.gold>=offerHere.qty*price(s,offerHere.source,offerHere.good)+4)return job();let dest=towns[here].adj.find(i=>offer(s,i));if(dest!==undefined&&p.gold>=2)return travel(dest,'Hay un pedido financiado en ese pueblo.');}
+  if(favorHere&&favorReady(s,favorHere.issuer))return neighbor();
+  return work('Gremio: '+Math.min(p.completed,3)+'/3 encargos · '+p.rep+'/24 reputación.');
+ }
+ if(stage===3){
+  if(c.votes<2&&voteReady(s))return make('Las casas esperan tu voto','Elige libremente cómo cambiará el pueblo durante una semana.','tab',3,'Ver propuestas');
+  if((p.contacts[c.leader]||0)<40)return make('Gánate al regente',lead.name+' · confianza '+(p.contacts[c.leader]||0)+'/40%.','talk',c.leader,'Hablar con '+lead.name);
+  if(favorHere&&favorReady(s,favorHere.issuer))return neighbor();
+  return work(c.votes<2?'Mientras esperas al siguiente debate, gana reputación y monedas.':'Te faltan '+Math.max(0,45-p.rep)+' puntos de reputación para el consejo.');
+ }
+ if(fieldReady(s))return make('Deja tu huella','Construye un huerto: ocho granos más al día para '+towns[here].name+'.','field',0,'Financiar huerto · 24 ◈');
+ if(favorHere&&favorReady(s,favorHere.issuer))return neighbor();
+ if(offerHere&&p.gold>=offerHere.qty*price(s,offerHere.source,offerHere.good)+4)return job();
+ return work('Tu legado sigue abierto: abastece pueblos, ayuda a sus habitantes o negocia entre casas.');
+}
+
+return {guide,towns,goods,desired,price,bid,reserved,trade,create,day,act,tick,clone,offer,validate,migrate,wage,eligibleCareer,family,recruit,death,houses,petitions,voteReady,councilReady,relations,relationEffect,relationName,mediationReady,coalition,favor,favorReady,fieldCost,fieldReady,townState}
 });
