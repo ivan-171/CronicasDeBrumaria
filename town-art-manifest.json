@@ -1,0 +1,202 @@
+[
+  {
+    "town": "puerto",
+    "garden": false,
+    "crisis": false,
+    "file": "town-puerto.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 48280,
+    "sha256": "927c0b6289332f6ee6cf386b9a8c8a58f55e06d7c37c054e6b9bede4e7a6fdb5"
+  },
+  {
+    "town": "puerto",
+    "garden": true,
+    "crisis": false,
+    "file": "town-puerto-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 48526,
+    "sha256": "0046ba792087e91f1e3c73b86b8e9a0463423b7a68f75771bc5495d0fd4a051e"
+  },
+  {
+    "town": "puerto",
+    "garden": false,
+    "crisis": true,
+    "file": "town-puerto-crisis.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 47226,
+    "sha256": "5ba0c921f33d5da6eb7221311ce1c7e623bc8169e1dfd0de6c4d5f6e7c8d2fce"
+  },
+  {
+    "town": "puerto",
+    "garden": true,
+    "crisis": true,
+    "file": "town-puerto-crisis-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 47766,
+    "sha256": "1e54002fd301a1d83c99f6722e7a6e86f30f602045cc329a77e729b4076365df"
+  },
+  {
+    "town": "valde",
+    "garden": false,
+    "crisis": false,
+    "file": "town-valde.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 66112,
+    "sha256": "515f408bd42a6ece5e43e5d05607c042535580162c5d08fec0c6da0c6f27bcb7"
+  },
+  {
+    "town": "valde",
+    "garden": true,
+    "crisis": false,
+    "file": "town-valde-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 66528,
+    "sha256": "c0c143ca71a25271098160987c78afa98e1df7f552ccefa084c0aaf76e751d03"
+  },
+  {
+    "town": "valde",
+    "garden": false,
+    "crisis": true,
+    "file": "town-valde-crisis.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 63424,
+    "sha256": "13b77af1428f89715bd9dd378d05e60940a2f263c60f4773de54b06521bf6770"
+  },
+  {
+    "town": "valde",
+    "garden": true,
+    "crisis": true,
+    "file": "town-valde-crisis-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 64870,
+    "sha256": "e577bd60a19b20f549a68a72d0fdaa80eb1775078dc64482e0e2cb39cc984b6f"
+  },
+  {
+    "town": "puente",
+    "garden": false,
+    "crisis": false,
+    "file": "town-puente.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 56296,
+    "sha256": "b2563ac6c9846e2ef1e21ad367ec4b26b5c9948bda8a0365a44c2f231b5a8ea8"
+  },
+  {
+    "town": "puente",
+    "garden": true,
+    "crisis": false,
+    "file": "town-puente-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 58690,
+    "sha256": "8d4859cb84fde0abd52d7eb5fa739400913c15c852c17aab28a7de7b0f3750c8"
+  },
+  {
+    "town": "puente",
+    "garden": false,
+    "crisis": true,
+    "file": "town-puente-crisis.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 57924,
+    "sha256": "6ca77c2cccf27490857cb3e983c78abb706833e1de93dff7b80bd5f67fca2e7e"
+  },
+  {
+    "town": "puente",
+    "garden": true,
+    "crisis": true,
+    "file": "town-puente-crisis-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 58516,
+    "sha256": "955700fe6236ad773a69155eeb93bb55cf7125e3bad27360134829faed869f39"
+  },
+  {
+    "town": "bosque",
+    "garden": false,
+    "crisis": false,
+    "file": "town-bosque.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 56146,
+    "sha256": "9bc0741293aa9d7172655a075fb887c921e8230f7e5e13039de8f328f10418ea"
+  },
+  {
+    "town": "bosque",
+    "garden": true,
+    "crisis": false,
+    "file": "town-bosque-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 56562,
+    "sha256": "9ab73283afe6489f9177eb62d3786fcd513f1ab04380e2aa7967151e45913c91"
+  },
+  {
+    "town": "bosque",
+    "garden": false,
+    "crisis": true,
+    "file": "town-bosque-crisis.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 55392,
+    "sha256": "0c756a0a4dd8e90fc2669f144ff95d8169dc0d7943fe8f9df3274a10a0255bc8"
+  },
+  {
+    "town": "bosque",
+    "garden": true,
+    "crisis": true,
+    "file": "town-bosque-crisis-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 56966,
+    "sha256": "a502a6b9200916f3887cb54b43bcf18657f482127fe5aa1b84015b91d3a6c980"
+  },
+  {
+    "town": "pena",
+    "garden": false,
+    "crisis": false,
+    "file": "town-pena.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 48724,
+    "sha256": "e932f4bf9548acd2040fe3448656b816db8a5e45012559f006178ce6e79206b0"
+  },
+  {
+    "town": "pena",
+    "garden": true,
+    "crisis": false,
+    "file": "town-pena-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 49428,
+    "sha256": "b972c439accde8a4e0a68eff3cab860cfd067d2a618ed5c322606479714e521d"
+  },
+  {
+    "town": "pena",
+    "garden": false,
+    "crisis": true,
+    "file": "town-pena-crisis.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 49138,
+    "sha256": "20a5704a6c1c7315007a07adda9d7f865f8ec3bfd26271ce88836396d859aec2"
+  },
+  {
+    "town": "pena",
+    "garden": true,
+    "crisis": true,
+    "file": "town-pena-crisis-garden.webp",
+    "width": 1200,
+    "height": 480,
+    "size": 49900,
+    "sha256": "33f196f073a366e176214f8f19422ac122b62932f2b4c4d0f5aac5415bb2901c"
+  }
+]
