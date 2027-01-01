@@ -162,10 +162,22 @@ function guide(s){
  if(stage===3){
   if(c.votes<2&&voteReady(s))return make('Las casas esperan tu voto','Elige libremente cómo cambiará el pueblo durante una semana.','tab',3,'Ver propuestas');
   if((p.contacts[c.leader]||0)<40)return make('Gánate al regente',lead.name+' · confianza '+(p.contacts[c.leader]||0)+'/40%.','talk',c.leader,'Hablar con '+lead.name);
+  // A week between votes is a chance to leave a visible legacy, not just grind wages.
+  // Stay in the council town; reserve the full next-vote cost and all remaining materials.
+  if(c.votes===1&&c.lastVote&&s.day<c.lastVote+7&&!c.fieldBuilt&&legacyState(s).gardens<3){
+   const needWood=Math.max(0,fieldCost.wood-p.goods[1]),needIron=Math.max(0,fieldCost.iron-p.goods[2]);
+   const remaining=fieldCost.gold+needWood*price(s,here,1)+needIron*price(s,here,2)+12;
+   const steps=needWood+needIron+1,available=p.ap+Math.max(0,c.lastVote+7-s.day-1)*2;
+   const detail='El debate vuelve el día '+(c.lastVote+7)+'. Un huerto mejora el abasto y cuenta para tu legado.';
+   if(p.gold>=remaining&&c.stock[1]>=needWood&&c.stock[2]>=needIron&&steps<=available){
+    if(fieldReady(s))return make('Siembra antes del próximo debate',detail,'field',0,'Financiar huerto · 24 ◈');
+    const g=needWood?1:2;return make('Prepara el huerto del pueblo',detail,'buy',g,'Comprar '+goods[g]+' · '+price(s,here,g)+' ◈');
+   }
+  }
   if(favorHere&&favorReady(s,favorHere.issuer))return neighbor();
-  return work(c.votes<2?'Mientras esperas al siguiente debate, gana reputación y monedas.':'Te faltan '+Math.max(0,45-p.rep)+' puntos de reputación para el consejo.');
+  return work(c.votes<2?(c.lastVote&&s.day<c.lastVote+7?'Próximo debate: día '+(c.lastVote+7)+'. Gana monedas o explora otras acciones.':'Aún faltan votos; reúne recursos para el consejo.'):'Te faltan '+Math.max(0,45-p.rep)+' puntos de reputación para el consejo.');
  }
- const legacy=legacyState(s),progress=legacy.gardens+'/3 huertos · '+legacy.favors+'/6 favores.';
+ const legacy=legacyState(s),progress=Math.min(legacy.gardens,3)+'/3 huertos · '+Math.min(legacy.favors,6)+'/6 favores.';
  if(legacy.choice)return make('Tu legado está escrito',legacy.choice.name+' · desde el día '+legacy.day+'. '+legacy.choice.effect+' Puedes seguir eligiendo tu camino.','tab',4,'Ver tu carta');
  if(legacy.gardens<3){
   if(fieldReady(s))return make('Deja tu huella',progress+' Construye un huerto en '+towns[here].name+': ocho granos más al día.','field',0,'Financiar huerto · 24 ◈');
