@@ -14,7 +14,7 @@ function credit(s,i,n){s.city[i].treasury=Math.min(500-reserved(s,i),s.city[i].t
 function trade(s,n,dest,g){let i=n.town,a=s.city[i],b=s.city[dest],cost=price(s,i,g),sale=bid(s,dest,g),qty=Math.min(4,a.stock[g],160-b.stock[g],Math.floor(n.wealth/cost),Math.floor(b.treasury/sale),Math.floor((300-n.wealth)/Math.max(1,sale-cost)),Math.floor((500-reserved(s,i)-a.treasury)/cost));if(qty<1||sale<=cost||!towns[i].adj.includes(dest))return 0;a.stock[g]-=qty;b.stock[g]+=qty;a.treasury+=qty*cost;b.treasury-=qty*sale;n.wealth+=qty*(sale-cost);a.shipped+=qty;b.received+=qty;return qty}
 function create(seed=7841,now=Date.now()){let s={version:1,rng:seed>>>0,day:1,city:towns.map((t,i)=>({stock:[60+i*3,45+i,32+i*2],prosperity:50,unrest:12,leader:i*12,treasury:100,lastContract:0,shipped:0,received:0,votes:0,lastVote:0,policy:null,relations:[0,0,0],lastMediation:[0,0,0],lastFavor:0,fieldBuilt:0})),npc:[],player:{town:1,gold:24,goods:[0,0,0],rep:0,property:false,home:null,contract:null,completed:0,ap:2,contacts:{},career:'Vecino',patron:null,standing:Array(15).fill(0),seat:null,favors:0,legacy:null},log:[],last:now,offline:false};s.city[1].stock[2]=22;s.city[2].stock[2]=72;s.city[3].stock[1]=80;for(let i=0;i<60;i++)s.npc.push({id:i,name:first[(i+Math.floor(i/12)*3)%16]+' '+last[Math.floor(i/4)%8],town:Math.floor(i/12),family:Math.floor(i/4),job:jobs[i%jobs.length],tradeJob:jobs[i%jobs.length],generation:0,age:18+Math.floor(rand(s)*46),wealth:18+Math.floor(rand(s)*52),influence:Math.floor(rand(s)*35),mood:50,hunger:0,ambition:Math.floor(rand(s)*100),alive:true,rival:null});for(let i=0;i<5;i++){s.npc[s.city[i].leader].influence=45;s.npc[s.city[i].leader].job='regente'}log(s,'Has llegado a Valdetrigo con 24 monedas. La feria de cosecha es tu primera oportunidad.','player');return s}
 function migrate(s){if(s.version!==1)throw Error('version');let p=s.player;p.home=p.home??(p.property?p.town:null);p.contract=p.contract??null;p.completed=p.completed??0;p.patron=p.patron??null;p.standing=p.standing??Array(15).fill(0);p.seat=p.seat??null;p.favors=p.favors??0;p.legacy=p.legacy??null;for(let n of s.npc){n.tradeJob=n.tradeJob??(n.job==='regente'?jobs[n.id%jobs.length]:n.job);n.generation=n.generation??0;}for(let c of s.city){c.lastContract=c.lastContract??0;c.shipped=c.shipped??0;c.received=c.received??0;c.votes=c.votes??0;c.lastVote=c.lastVote??0;c.policy=c.policy??null;c.relations=c.relations??[0,0,0];c.lastMediation=c.lastMediation??[0,0,0];c.lastFavor=c.lastFavor??0;c.fieldBuilt=c.fieldBuilt??0}if(p.contract)p.contract.escrow=p.contract.escrow??0;return s}
-function validate(s){try{let int=(v,l,h)=>Number.isInteger(v)&&v>=l&&v<=h, txt=v=>typeof v==='string'&&v.length<=250&&!/[<>]/.test(v),vec=(a,n,l,h)=>Array.isArray(a)&&a.length===n&&a.every(v=>int(v,l,h));if(!s||s.version!==1||!int(s.day,1,10000000)||!int(s.rng,0,4294967295)||!Number.isFinite(s.last)||!Array.isArray(s.city)||s.city.length!==5||!Array.isArray(s.npc)||s.npc.length<60||s.npc.length>2000||!Array.isArray(s.log)||s.log.length>100||typeof s.offline!=='boolean')return null;for(let c of s.city)if(!vec(c.stock,3,0,160)||!int(c.leader,0,s.npc.length-1)||!int(c.unrest,0,100)||!int(c.prosperity,0,100)||!int(c.treasury,0,500)||!(c.lastContract===undefined||int(c.lastContract,0,10000000))||!['shipped','received'].every(k=>c[k]===undefined||int(c[k],0,1000000000)))return null;for(let [i,n] of s.npc.entries())if((n.tradeJob!==undefined&&!jobs.includes(n.tradeJob))||(n.generation!==undefined&&!int(n.generation,0,10000000))||n.id!==i||!txt(n.name)||!txt(n.job)||!int(n.town,0,4)||!int(n.family,0,14)||!int(n.age,18,1000000)||!int(n.wealth,0,300)||!int(n.influence,0,100)||!int(n.mood,0,100)||!int(n.hunger,0,100)||!int(n.ambition,0,100)||typeof n.alive!=='boolean'||!(n.rival===null||int(n.rival,0,s.npc.length-1)))return null;for(let l of s.log)if(!int(l.day,1,s.day)||!txt(l.t)||!['world','player','politics'].includes(l.type))return null;let p=s.player;if(!p||!int(p.town,0,4)||!int(p.gold,0,1000000000)||!vec(p.goods,3,0,1000000)||!int(p.rep,0,1000000000)||typeof p.property!=='boolean'||!int(p.ap,0,2)||!txt(p.career)||!p.contacts||typeof p.contacts!=='object'||Array.isArray(p.contacts)||!Object.entries(p.contacts).every(([k,v])=>/^\d+$/.test(k)&&int(+k,0,s.npc.length-1)&&int(v,0,100)))return null;if(p.patron!==undefined&&p.patron!==null&&!int(p.patron,0,s.npc.length-1))return null;if(p.home!==undefined&&p.home!==null&&!int(p.home,0,4))return null;if(p.completed!==undefined&&!int(p.completed,0,10000000))return null;if(p.standing!==undefined&&!vec(p.standing,15,-100,100))return null;if(p.favors!==undefined&&!int(p.favors,0,10000000))return null;if(p.seat!=null&&(!int(p.seat,0,4)||p.career!=='Consejero'||!p.property))return null;if(p.career==='Consejero'&&p.seat==null)return null;for(let c of s.city){if(!(c.votes===undefined||int(c.votes,0,10000000))||!(c.lastVote===undefined||int(c.lastVote,0,s.day)))return null;if(c.fieldBuilt!==undefined&&!int(c.fieldBuilt,0,s.day))return null;if(c.lastFavor!==undefined&&!int(c.lastFavor,0,s.day))return null;if(c.relations!==undefined&&!vec(c.relations,3,-60,60))return null;if(c.lastMediation!==undefined&&!vec(c.lastMediation,3,0,s.day))return null;let v=c.policy;if(v!=null&&(!['abasto','guardia'].includes(v.kind)||!int(v.good,0,2)||!int(v.until,1,10000000)||!int(v.family,0,14)))return null}if(p.legacy!=null){let l=p.legacy;if(typeof l!=='object'||Array.isArray(l)||!['harvest','roads'].includes(l.choice)||!int(l.day,1,s.day)||p.career!=='Consejero'||p.seat==null||s.city.filter(c=>c.fieldBuilt&&c.fieldBuilt<=l.day).length<3||(p.favors||0)<6)return null}if(p.contract!=null){let q=p.contract;if(!int(q.target,0,4)||!int(q.source,0,4)||!int(q.good,0,2)||!int(q.qty,1,10)||!int(q.reward,1,200)||!int(q.issuer,0,s.npc.length-1)||!int(q.deadline,1,10000000)||!(q.escrow===undefined||q.escrow===0||q.escrow===q.reward)||s.city[q.target].treasury+(q.escrow||0)>500)return null}return migrate(s)}catch{return null}}
+function validate(s){try{let int=(v,l,h)=>Number.isInteger(v)&&v>=l&&v<=h, txt=v=>typeof v==='string'&&v.length<=250&&!/[<>]/.test(v),vec=(a,n,l,h)=>Array.isArray(a)&&a.length===n&&a.every(v=>int(v,l,h));if(!s||s.version!==1||!int(s.day,1,10000000)||!int(s.rng,0,4294967295)||!Number.isFinite(s.last)||!Array.isArray(s.city)||s.city.length!==5||!Array.isArray(s.npc)||s.npc.length<60||s.npc.length>2000||!Array.isArray(s.log)||s.log.length>100||typeof s.offline!=='boolean')return null;for(let c of s.city)if(!vec(c.stock,3,0,160)||!int(c.leader,0,s.npc.length-1)||!int(c.unrest,0,100)||!int(c.prosperity,0,100)||!int(c.treasury,0,500)||!(c.lastContract===undefined||int(c.lastContract,0,10000000))||!['shipped','received'].every(k=>c[k]===undefined||int(c[k],0,1000000000)))return null;for(let [i,n] of s.npc.entries())if((n.tradeJob!==undefined&&!jobs.includes(n.tradeJob))||(n.generation!==undefined&&!int(n.generation,0,10000000))||n.id!==i||!txt(n.name)||!txt(n.job)||!int(n.town,0,4)||!int(n.family,0,14)||!int(n.age,18,1000000)||!int(n.wealth,0,300)||!int(n.influence,0,100)||!int(n.mood,0,100)||!int(n.hunger,0,100)||!int(n.ambition,0,100)||typeof n.alive!=='boolean'||!(n.rival===null||int(n.rival,0,s.npc.length-1)))return null;for(let l of s.log)if(!int(l.day,1,s.day)||!txt(l.t)||!['world','player','politics'].includes(l.type))return null;let p=s.player;if(!p||!int(p.town,0,4)||!int(p.gold,0,1000000000)||!vec(p.goods,3,0,1000000)||!int(p.rep,0,1000000000)||typeof p.property!=='boolean'||!int(p.ap,0,2)||!txt(p.career)||!p.contacts||typeof p.contacts!=='object'||Array.isArray(p.contacts)||!Object.entries(p.contacts).every(([k,v])=>/^\d+$/.test(k)&&int(+k,0,s.npc.length-1)&&int(v,0,100)))return null;if(p.patron!==undefined&&p.patron!==null&&!int(p.patron,0,s.npc.length-1))return null;if(p.home!==undefined&&p.home!==null&&!int(p.home,0,4))return null;if(p.completed!==undefined&&!int(p.completed,0,10000000))return null;if(p.standing!==undefined&&!vec(p.standing,15,-100,100))return null;if(p.favors!==undefined&&!int(p.favors,0,10000000))return null;if(p.seat!=null&&(!int(p.seat,0,4)||p.career!=='Consejero'||!p.property))return null;if(p.career==='Consejero'&&p.seat==null)return null;for(let c of s.city){if(!(c.votes===undefined||int(c.votes,0,10000000))||!(c.lastVote===undefined||int(c.lastVote,0,s.day)))return null;if(c.fieldBuilt!==undefined&&!int(c.fieldBuilt,0,s.day))return null;if(c.lastFavor!==undefined&&!int(c.lastFavor,0,s.day))return null;if(c.relations!==undefined&&!vec(c.relations,3,-60,60))return null;if(c.lastMediation!==undefined&&!vec(c.lastMediation,3,0,s.day))return null;let v=c.policy;if(v!=null&&(!['abasto','guardia'].includes(v.kind)||!int(v.good,0,2)||!int(v.until,1,10000000)||!int(v.family,0,14)))return null}if(p.legacy!=null){let l=p.legacy;if(typeof l!=='object'||Array.isArray(l)||!['harvest','roads'].includes(l.choice)||!int(l.day,1,s.day)||p.career!=='Consejero'||p.seat==null||s.city.filter(c=>c.fieldBuilt&&c.fieldBuilt<=l.day).length<3||(p.favors||0)<6)return null}if(!validMandates(s,int))return null;if(p.contract!=null){let q=p.contract;if(!int(q.target,0,4)||!int(q.source,0,4)||!int(q.good,0,2)||!int(q.qty,1,10)||!int(q.reward,1,200)||!int(q.issuer,0,s.npc.length-1)||!int(q.deadline,1,10000000)||!(q.escrow===undefined||q.escrow===0||q.escrow===q.reward)||s.city[q.target].treasury+(q.escrow||0)>500)return null}return migrate(s)}catch{return null}}
 function family(s,n){return s.npc.filter(m=>m.alive&&m.family===n.family&&m.id!==n.id)}
 function recruit(s,i){let local=s.npc.filter(n=>n.town===i),alive=local.filter(n=>n.alive);if(alive.length>=10||s.npc.length>=2000)return null;let counts=[0,1,2].map(j=>({f:i*3+j,n:alive.filter(n=>n.family===i*3+j).length})).sort((a,b)=>a.n-b.n);let f=counts[0].f,kin=local.filter(n=>n.family===f),elder=kin.filter(n=>n.alive).sort((a,b)=>b.influence-a.influence)[0],id=s.npc.length,generation=kin.reduce((a,n)=>Math.max(a,n.generation||0),0)+1,job=pick(s,jobs),name=pick(s,first)+' '+last[f%8];let n={id,name,town:i,family:f,job,tradeJob:job,generation,age:18+Math.floor(rand(s)*5),wealth:elder?Math.min(50,Math.floor(elder.wealth/4)):18,influence:elder?Math.floor(elder.influence/3):5,mood:50,hunger:0,ambition:Math.floor(rand(s)*100),alive:true,rival:null};if(elder){elder.wealth-=n.wealth;s.player.contacts[id]=Math.floor((s.player.contacts[elder.id]||0)/3)}s.npc.push(n);log(s,n.name+' llega al pueblo como nueva generación de su casa.');return n}
 function death(s,n){n.alive=false;let heirs=family(s,n).sort((a,b)=>b.influence-a.influence);if(heirs.length){let h=heirs[0],amount=Math.min(n.wealth,300-h.wealth);h.wealth+=amount;n.wealth-=amount;h.influence=cap(h.influence+Math.floor(n.influence/5),0,100);for(let k of heirs){k.mood=cap(k.mood-10,0,100)}log(s,n.name+' fallece. '+h.name+' recibe '+amount+' monedas de su herencia.')}else log(s,n.name+' ha fallecido. Su casa queda sin parientes.');}
@@ -80,10 +80,75 @@ function proclaim(s,arg){
  if(!legacyReady(s)||!Number.isInteger(arg)||arg<0||arg>=charterOptions.length)return false;
  let c=charterOptions[arg];s.player.legacy={choice:c.id,day:s.day};return 'Proclamaste la '+c.name+' en '+towns[s.player.seat].name+'. '+c.effect+' Tu crónica continúa.';
 }
+
+// Optional post-charter regional initiatives. One active initiative, no new rules before choosing one.
+const mandateCost=24,mandateDays=7,mandateCargo=6,mandateGuard=4;
+function mandateOptions(s){
+ if(!s.player.legacy)return [];
+ let supply=[],guards=[];
+ for(let target=0;target<towns.length;target++){
+  let c=s.city[target];
+  for(let good=0;good<3;good++){
+   let need=desired[good]-c.stock[good];
+   if(need<8)continue;
+   for(let source of towns[target].adj){
+    let surplus=s.city[source].stock[good]-desired[good];
+    if(surplus<10)continue;
+    supply.push({id:0,kind:'supply',source,target,good,need,score:need/desired[good]+surplus/320+(good===0&&c.stock[0]<35?.55:0)});
+   }
+  }
+  if(c.unrest>=20)guards.push({id:1,kind:'guard',source:null,target,good:null,need:c.unrest,score:c.unrest+(c.stock[0]>=10?6:0)});
+ }
+ supply.sort((a,b)=>b.score-a.score||a.target-b.target||a.source-b.source||a.good-b.good);
+ guards.sort((a,b)=>b.score-a.score||a.target-b.target);
+ return [supply[0],guards[0]].filter(Boolean);
+}
+function mandateState(s){let m=s.player.mandates;return {active:m?.active||null,history:m?.history||[],options:mandateOptions(s)}}
+function mandateReady(s,id){let p=s.player;return !!p.legacy&&p.town===p.seat&&p.ap>0&&p.gold>=mandateCost&&s.day<=10000000-mandateDays&&!p.mandates?.active&&Number.isInteger(id)&&mandateOptions(s).some(q=>q.id===id)}
+function mandateStart(s,id){
+ if(!mandateReady(s,id))return false;
+ let p=s.player,q=mandateOptions(s).find(q=>q.id===id),c=s.city[q.target];
+ p.gold-=mandateCost;p.mandates=p.mandates||{active:null,history:[]};
+ p.mandates.active={kind:q.kind,source:q.source,target:q.target,good:q.good,start:s.day,until:s.day+mandateDays,days:0,units:0,reduced:0,initialStock:q.good==null?c.stock[0]:c.stock[q.good],initialUnrest:c.unrest,endStock:null,endUnrest:null};
+ return q.kind==='supply'?'Financiaste una caravana de '+towns[q.source].name+' a '+towns[q.target].name+' durante siete días.':'Financiaste guardias regionales en '+towns[q.target].name+' durante siete días.';
+}
+function mandateTick(s){
+ let q=s.player.mandates?.active;
+ if(!q||s.day<=q.start||s.day>q.until)return 0;
+ let c=s.city[q.target];q.days++;
+ if(q.kind==='supply'){
+  let src=s.city[q.source],g=q.good,reserve=desired[g]-10;
+  let amount=Math.max(0,Math.min(mandateCargo,src.stock[g]-reserve,desired[g]-c.stock[g]));
+  src.stock[g]-=amount;c.stock[g]+=amount;src.shipped+=amount;c.received+=amount;q.units+=amount;return amount;
+ }
+ let reduced=Math.min(mandateGuard,c.unrest);c.unrest-=reduced;q.reduced+=reduced;return reduced;
+}
+function mandateFinish(s){
+ let state=s.player.mandates,q=state?.active;if(!q||s.day<q.until)return;
+ let c=s.city[q.target];q.endStock=c.stock[q.good==null?0:q.good];q.endUnrest=c.unrest;
+ state.history.unshift(q);state.history=state.history.slice(0,8);state.active=null;
+ log(s,(q.kind==='supply'?'Caravana regional: '+q.units+' de '+goods[q.good]+' entregados en ':'Guardias regionales: '+q.reduced+' puntos de tensión retirados en ')+towns[q.target].name+' en siete días.','politics');
+}
+function validMandates(s,int){
+ let p=s.player,m=p.mandates;if(m===undefined)return true;
+ if(!p.legacy||!m||typeof m!=='object'||Array.isArray(m)||!Array.isArray(m.history)||m.history.length>8)return false;
+ function rec(q,active){
+  if(!q||typeof q!=='object'||Array.isArray(q)||!['supply','guard'].includes(q.kind)||!int(q.target,0,4)||!int(q.start,p.legacy.day,s.day)||q.until!==q.start+mandateDays||q.until>10000000||!int(q.days,0,mandateDays)||!int(q.units,0,mandateCargo*q.days)||!int(q.reduced,0,mandateGuard*q.days)||!int(q.initialStock,0,160)||!int(q.initialUnrest,0,100))return false;
+  if(q.kind==='supply'){if(!int(q.source,0,4)||!towns[q.target].adj.includes(q.source)||!int(q.good,0,2)||q.reduced!==0)return false}
+  else if(q.source!==null||q.good!==null||q.units!==0)return false;
+  if(active)return s.day<q.until&&q.days===s.day-q.start&&q.endStock===null&&q.endUnrest===null;
+  return q.until<=s.day&&q.days===mandateDays&&int(q.endStock,0,160)&&int(q.endUnrest,0,100);
+ }
+ if(m.active!==null&&!rec(m.active,true))return false;
+ let last=m.active?.start??s.day;
+ for(let q of m.history){if(!rec(q,false)||q.until>last)return false;last=q.start}
+ return true;
+}
+
 function fieldReady(s){let p=s.player,c=s.city[p.town];return !c.fieldBuilt&&p.ap>0&&p.rep>=8&&p.gold>=fieldCost.gold&&p.goods[1]>=fieldCost.wood&&p.goods[2]>=fieldCost.iron}
 function townState(c){return c.stock[0]<10?'Hambruna':c.stock[0]<35?'Escasez':c.prosperity<35||c.unrest>=55?'Recuperación':c.prosperity>=75&&c.unrest<25?'Próspero':'Estable'}
 function buildField(s){if(!fieldReady(s))return false;let p=s.player,c=s.city[p.town];p.gold-=fieldCost.gold;p.goods[1]-=fieldCost.wood;p.goods[2]-=fieldCost.iron;c.fieldBuilt=s.day;p.rep+=8;p.contacts[c.leader]=cap((p.contacts[c.leader]||0)+12,0,100);return true}
-function day(s){s.day++;s.player.ap=2;if(s.player.contract&&s.day>s.player.contract.deadline){log(s,'El plazo del encargo ha vencido. Conservas tus mercancías.','player');fundReturn(s)}const season=Math.floor((s.day-1)/30)%4;
+function day(s){s.day++;s.player.ap=2;if(s.player.contract&&s.day>s.player.contract.deadline){log(s,'El plazo del encargo ha vencido. Conservas tus mercancías.','player');fundReturn(s)}const season=Math.floor((s.day-1)/30)%4;mandateTick(s);
 for(let i=0;i<towns.length;i++){let c=s.city[i],pop=s.npc.filter(n=>n.alive&&n.town===i).length;
 for(let g=0;g<3;g++){let prod=towns[i].base[g]+Math.floor(rand(s)*5)-2;if(g===0&&season===3)prod=Math.floor(prod*.65);if(g===0&&c.fieldBuilt)prod+=fieldYield(s,i);c.stock[g]=cap(c.stock[g]+prod-(g===0?Math.ceil(pop*.60):2),0,160)}
 if(c.policy&&s.day<=c.policy.until&&c.policy.kind==='abasto')c.stock[c.policy.good]=cap(c.stock[c.policy.good]+3,0,160);
@@ -97,7 +162,7 @@ if(n.age>65&&rand(s)<.002+(n.age-65)*.0004)death(s,n)
 }
 for(let i=0;i<5;i++){if(s.day%30===0||!s.npc.some(n=>n.alive&&n.town===i))recruit(s,i);let c=s.city[i],lead=s.npc[c.leader],rs=relations(s,i),candidates=s.npc.filter(n=>n.town===i&&n.alive).map(n=>({n,power:n.influence+coalition(s,n,rs)})).sort((a,b)=>b.power-a.power||a.n.id-b.n.id).map(x=>x.n);if(candidates.length&&(!lead.alive||(c.unrest>45&&candidates[0].id!==lead.id&&candidates[0].influence+coalition(s,candidates[0],rs)>lead.influence+coalition(s,lead,rs)+5))){if(lead.alive)lead.job=lead.tradeJob||jobs[lead.id%jobs.length];c.leader=candidates[0].id;candidates[0].job='regente';c.unrest=Math.max(0,c.unrest-10);log(s,candidates[0].name+' toma el gobierno de '+towns[i].name+' tras '+lead.name+'.','politics')}}
 if(s.day%7===0){for(let i=0;i<5;i++)diplomacy(s,i);let dest=pick(s,towns.map((_,i)=>i));let c=s.city[dest];c.stock[0]=cap(c.stock[0]+16,0,160);log(s,'La feria semanal de '+towns[dest].name+' trae nuevas reservas.')}
-return s}
+mandateFinish(s);return s}
 function act(s,kind,arg){let p=s.player,c=s.city[p.town];if(kind==='rest'){day(s);return true}if(p.ap<=0)return false;let msg='',cost=1;
 if(kind==='work'){let pay=wage(s);p.gold+=pay;p.rep+=1;msg='Trabajaste en '+towns[p.town].trade+' y ganaste '+pay+' monedas.'}
 else if(kind==='buy'||kind==='sell'){let g=arg;if(!Number.isInteger(g)||g<0||g>2)return false;let pr=price(s,p.town,g);if(kind==='buy'){if(p.gold<pr||c.stock[g]<1)return false;p.gold-=pr;p.goods[g]++;c.stock[g]--;credit(s,p.town,pr);msg='Compraste '+goods[g]+' por '+pr+'.'}else{let sale=bid(s,p.town,g);if(!p.goods[g]||c.stock[g]>=160||c.treasury<sale)return false;p.gold+=sale;c.treasury-=sale;p.goods[g]--;c.stock[g]++;msg='Vendiste '+goods[g]+' por '+Math.max(1,pr-1)+'.'}}
@@ -105,6 +170,7 @@ else if(kind==='travel'){let fee=travelCost(s,arg);if(!towns[p.town].adj.include
 else if(kind==='talk'){let n=s.npc[arg];if(!n||!n.alive||n.town!==p.town)return false;p.contacts[arg]=cap((p.contacts[arg]||0)+12,0,100);n.mood=cap(n.mood+2,0,100);for(let kin of family(s,n))p.contacts[kin.id]=cap((p.contacts[kin.id]||0)+3,0,100);p.rep++;msg=n.name+' habla contigo sobre '+(n.rival!==null&&s.npc[n.rival].alive?'su rival '+s.npc[n.rival].name:n.job)+'. Confianza '+p.contacts[arg]+'%.'}
 else if(kind==='aid'){if(p.goods[0]<2||c.stock[0]>158)return false;p.goods[0]-=2;c.stock[0]+=2;c.unrest=Math.max(0,c.unrest-4);p.rep+=4;msg='Donaste grano a las familias. La tensión disminuye.'}
 else if(kind==='field'){if(!buildField(s))return false;msg='Financiaste el huerto comunal de '+towns[p.town].name+'. Cada día producirá '+fieldYield(s,p.town)+' granos extra. +8 reputación.'}
+else if(kind==='mandate'){let result=mandateStart(s,arg);if(!result)return false;msg=result}
 else if(kind==='charter'){let result=proclaim(s,arg);if(!result)return false;msg=result}
 else if(kind==='favor'){let result=completeFavor(s,arg);if(!result)return false;msg=result}
 else if(kind==='contract'){let q=offer(s);if(!q)return false;p.contract=q;c.treasury-=q.escrow;c.lastContract=s.day;msg='Aceptaste un encargo: '+q.qty+' de '+goods[q.good]+' para '+towns[q.target].name+'. Puedes adquirirlas en '+towns[q.source].name+'.'}
@@ -178,7 +244,16 @@ function guide(s){
   return work(c.votes<2?(c.lastVote&&s.day<c.lastVote+7?'Próximo debate: día '+(c.lastVote+7)+'. Gana monedas o explora otras acciones.':'Aún faltan votos; reúne recursos para el consejo.'):'Te faltan '+Math.max(0,45-p.rep)+' puntos de reputación para el consejo.');
  }
  const legacy=legacyState(s),progress=Math.min(legacy.gardens,3)+'/3 huertos · '+Math.min(legacy.favors,6)+'/6 favores.';
- if(legacy.choice)return make('Tu legado está escrito',legacy.choice.name+' · desde el día '+legacy.day+'. '+legacy.choice.effect+' Puedes seguir eligiendo tu camino.','tab',4,'Ver tu carta');
+ if(legacy.choice){
+  const m=mandateState(s),a=m.active;
+  if(a)return make('Una iniciativa en marcha',(a.kind==='supply'?a.units+' '+goods[a.good]+' entregados a ':a.reduced+' puntos de tensión retirados en ')+towns[a.target].name+' · '+a.days+'/7 días. Puedes seguir jugando.','tab',4,'Ver consejo regional');
+  if(m.options.length){
+   if(p.gold<mandateCost)return work('Las nuevas iniciativas regionales cuestan 24 monedas. Puedes financiar una cuando quieras.');
+   if(here!==p.seat)return travel(p.seat,'Los pueblos presentan nuevas necesidades en tu consejo. La iniciativa es opcional.');
+   return make('El reino necesita una decisión',m.options.map(q=>q.kind==='supply'?'Abastecer '+towns[q.target].name:'Proteger '+towns[q.target].name).join(' · ')+'. Financia una durante siete días.','tab',4,'Ver iniciativas');
+  }
+  return make('Tu legado está escrito',legacy.choice.name+' · no hay urgencias regionales que financiar ahora. Puedes seguir eligiendo tu camino.','tab',4,'Ver tu carta');
+ }
  if(legacy.gardens<3){
   if(fieldReady(s))return make('Deja tu huella',progress+' Construye un huerto en '+towns[here].name+': ocho granos más al día.','field',0,'Financiar huerto · 24 ◈');
   if(legacy.favors<6&&favorHere&&favorReady(s,favorHere.issuer)&&p.gold<40)return neighbor();
@@ -206,5 +281,5 @@ function guide(s){
  return work(progress);
 }
 
-return {guide,legacyState,legacyReady,fieldYield,travelCost,charterOptions,towns,goods,desired,price,bid,reserved,trade,create,day,act,tick,clone,offer,validate,migrate,wage,eligibleCareer,family,recruit,death,houses,petitions,voteReady,councilReady,relations,relationEffect,relationName,mediationReady,coalition,favor,favorReady,fieldCost,fieldReady,townState}
+return {guide,mandateOptions,mandateState,mandateReady,legacyState,legacyReady,fieldYield,travelCost,charterOptions,towns,goods,desired,price,bid,reserved,trade,create,day,act,tick,clone,offer,validate,migrate,wage,eligibleCareer,family,recruit,death,houses,petitions,voteReady,councilReady,relations,relationEffect,relationName,mediationReady,coalition,favor,favorReady,fieldCost,fieldReady,townState}
 });
